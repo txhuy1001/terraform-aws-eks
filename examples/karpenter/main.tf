@@ -79,12 +79,12 @@ module "eks" {
 
   eks_managed_node_groups = {
     karpenter = {
-      ami_type       = "BOTTLEROCKET_x86_64"
-      instance_types = ["m5.large"]
+      ami_type       = "BOTTLEROCKET_ARM_64"  # ARM64 for Graviton processors
+      instance_types = ["t4g.small"]
 
-      min_size     = 2
-      max_size     = 3
-      desired_size = 2
+      min_size     = 1  # Single node minimum
+      max_size     = 2  # Allow scaling to 2 if needed
+      desired_size = 1  # Start with 1 node
 
       labels = {
         # Used to ensure Karpenter runs on nodes that it does not manage
