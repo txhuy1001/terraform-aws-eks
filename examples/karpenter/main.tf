@@ -21,6 +21,16 @@ provider "helm" {
   }
 }
 
+provider "kubectl" {
+  host                   = module.eks.cluster_endpoint
+  cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)
+  exec {
+    api_version = "client.authentication.k8s.io/v1beta1"
+    command     = "aws"
+    args        = ["eks", "get-token", "--cluster-name", module.eks.cluster_name]
+  }
+}
+
 data "aws_availability_zones" "available" {
   # Exclude local zones
   filter {
@@ -35,7 +45,7 @@ data "aws_ecrpublic_authorization_token" "token" {
 
 locals {
   name   = "ex-${basename(path.cwd)}"
-  region = "eu-west-1"
+  region = "us-east-1"
 
   vpc_cidr = "10.0.0.0/16"
   azs      = slice(data.aws_availability_zones.available.names, 0, 3)
@@ -82,9 +92,9 @@ module "eks" {
       ami_type       = "BOTTLEROCKET_ARM_64"  # ARM64 for Graviton processors
       instance_types = ["t4g.small"]
 
-      min_size     = 1  # Single node minimum
-      max_size     = 2  # Allow scaling to 2 if needed
-      desired_size = 1  # Start with 1 node
+      min_size     = 1  # Temporarily set to 1 to avoid conflict
+      max_size     = 4  # Allow scaling to 4 if needed
+      desired_size = 1  # Set to 2 nodes
 
       labels = {
         # Used to ensure Karpenter runs on nodes that it does not manage
