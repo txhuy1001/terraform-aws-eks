@@ -70,6 +70,37 @@ kube-proxy-kt8zn               ip-10-0-13-51.eu-west-1.compute.internal
 kube-proxy-sl6bz               ip-10-0-3-57.eu-west-1.compute.internal
 ```
 
+## Karpenter Configuration
+
+This example includes two approaches for configuring Karpenter NodePool and EC2NodeClass resources:
+
+### Option 1: YAML Configuration (`karpenter.yaml`)
+
+The traditional approach using kubectl to apply Kubernetes YAML manifests:
+
+```bash
+kubectl apply -f karpenter.yaml
+```
+
+### Option 2: Terraform Configuration (`karpenter-config.tf`)
+
+A Terraform-native approach using the `kubectl_manifest` resource to manage the same Karpenter configurations as Infrastructure as Code.
+
+The `karpenter-config.tf` file converts the YAML configurations from `karpenter.yaml` into Terraform `kubectl_manifest` resources, providing several benefits:
+
+- **Infrastructure as Code**: Karpenter configurations are managed alongside other Terraform resources
+- **State Management**: Terraform tracks the state of Karpenter resources
+- **Variable Interpolation**: Uses Terraform locals like `${local.name}` instead of hardcoded values
+- **Dependency Management**: Explicit dependencies ensure proper resource creation order
+
+#### Key Differences in the Terraform Approach
+
+1. **Dynamic Values**: The Terraform version uses `${local.name}` for dynamic resource naming instead of the hardcoded `ex-karpenter` value in YAML
+2. **Dependency Management**: Explicit `depends_on` blocks ensure resources are created in the correct order
+3. **State Tracking**: Terraform manages the lifecycle of these Kubernetes resources
+
+To use the Terraform approach, simply apply the Terraform configuration - no separate `kubectl apply` is needed as the resources are managed within the Terraform workflow.
+
 ### Tear Down & Clean-Up
 
 Because Karpenter manages the state of node resources outside of Terraform, Karpenter created resources will need to be de-provisioned first before removing the remaining resources with Terraform.
@@ -80,7 +111,7 @@ Because Karpenter manages the state of node resources outside of Terraform, Karp
 kubectl delete deployment inflate
 ```
 
-2. Remove the resources created by Terraform
+1. Remove the resources created by Terraform
 
 ```bash
 terraform destroy --auto-approve
